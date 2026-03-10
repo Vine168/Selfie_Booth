@@ -1,7 +1,7 @@
 // ============================================================
 // useCamera — manages webcam stream lifecycle
 // ============================================================
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 
 export function useCamera() {
   const videoRef  = useRef(null)
@@ -10,7 +10,15 @@ export function useCamera() {
   const [error,    setError]    = useState(null)
   const [mirrored, setMirrored] = useState(true)
 
-  /** Request camera access and attach stream to <video> */
+  // Attach stream once isReady flips true and the <video> element is in the DOM
+  useEffect(() => {
+    if (isReady && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current
+      videoRef.current.play().catch(() => {})
+    }
+  }, [isReady])
+
+  /** Request camera access and save stream; attachment happens in useEffect above */
   const startCamera = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -18,10 +26,6 @@ export function useCamera() {
         audio: false,
       })
       streamRef.current = stream
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        await videoRef.current.play()
-      }
       setIsReady(true)
       setError(null)
     } catch (err) {

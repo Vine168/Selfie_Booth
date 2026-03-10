@@ -1,16 +1,24 @@
 // ============================================================
-// StripProgress — shows 4 thumbnail slots while shooting a strip
+// StripProgress — thumbnail grid matching chosen layout
 // ============================================================
-export default function StripProgress({ shots }) {
+export default function StripProgress({ shots, layout = { cols: 1, rows: 4 } }) {
+  const total = layout.cols * layout.rows
+  const thumbW = layout.cols > 2 ? 44 : layout.cols > 1 ? 56 : 60
+  const thumbH = Math.round(thumbW * 0.75)
+
   return (
     <div style={{ textAlign: 'center' }}>
       <div style={{ fontFamily: "'Caveat', cursive", fontSize: '0.9rem', color: '#c97fa0', marginBottom: '0.5rem' }}>
-        📸 Shot {shots.length} of 4
+        📸 Shot {shots.length} of {total}
       </div>
-      <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-        {[0, 1, 2, 3].map(i => (
+      <div style={{
+        display: 'inline-grid',
+        gridTemplateColumns: `repeat(${layout.cols}, ${thumbW}px)`,
+        gap: '0.4rem',
+      }}>
+        {Array(total).fill(0).map((_, i) => (
           <div key={i} style={{
-            width: 60, height: 44, borderRadius: 8, overflow: 'hidden',
+            width: thumbW, height: thumbH, borderRadius: 6, overflow: 'hidden',
             border: shots[i]
               ? '2px solid #f4a7b9'
               : '2px dashed rgba(244,167,185,0.4)',

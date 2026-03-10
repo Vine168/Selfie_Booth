@@ -4,8 +4,8 @@
 import Button from '../UI/Button'
 import { TIMER_OPTIONS } from '../../data/config'
 
-export default function CaptureControls({ mode, stripCount, timerIdx, onCapture, onRetake, onCycleTimer }) {
-  const stripFull = mode === 'strip' && stripCount >= 4
+export default function CaptureControls({ mode, stripCount, totalShots = 4, timerIdx, onCapture, onRetake, onCycleTimer }) {
+  const stripFull = mode === 'strip' && stripCount >= totalShots
   const timerSec  = TIMER_OPTIONS[timerIdx]
 
   return (
@@ -16,7 +16,7 @@ export default function CaptureControls({ mode, stripCount, timerIdx, onCapture,
         disabled={stripFull}
         style={{ padding: '0.8rem 2.2rem', fontSize: '1rem' }}
       >
-        📸 {mode === 'strip' ? `Shoot (${stripCount}/4)` : 'Capture'}
+        📸 {mode === 'strip' ? `Shoot (${stripCount}/${totalShots})` : 'Capture'}
       </Button>
 
       <Button variant="secondary" onClick={onRetake}>↩️ Retake</Button>
